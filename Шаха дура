@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Секретное сообщение</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #050505;
+      --brown-dark: #4b2612;
+      --brown-mid: #7a421e;
+      --brown-light: #a85f2b;
+      --accent: #b81d38;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: #eee;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Экран 1: терминал + кнопка */
+    #intro {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px;
+      gap: 14px;
+      background: var(--bg);
+      z-index: 10;
+      transition: opacity 0.35s ease;
+    }
+
+    #intro.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .line { font-size: 15px; line-height: 1.5; }
+    .sys { color: #d9485f; }
+    .ok { color: #e5e5e5; }
+    .prompt { color: #9ca3af; margin-top: 6px; }
+
+    #openBtn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 16px 18px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    #openBtn:active { transform: scale(0.99); }
+
+    .hint {
+      text-align: center;
+      color: #71717a;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* Экран 2: холст с какашкой из текста */
+    #stage {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="intro">
+    <div class="line"><span class="sys">[system]</span> Initializing poop.PROTOCOL_v2.0...</div>
+    <div class="line"><span class="ok">[status]</span> READY</div>
+    <div class="line prompt">&gt; Секретное сообщение для тебя, открой его</div>
+    <button id="openBtn" type="button">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+    <div class="hint">(или просто нажми в любом месте)</div>
+  </div>
+
+  <div id="stage">
+    <canvas id="c"></canvas>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const intro = document.getElementById('intro');
+    const openBtn = document.getElementById('openBtn');
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    const PHRASE = 'шаха дура';
+    let started = false;
+    let startTime = 0;
+    let particles = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildPoopParticles();
+    }
+
+    // Строим маску мультяшной какашки на скрытом canvas и раскладываем по ней фразы "шаха дура"
+    function buildPoopParticles() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const off = document.createElement('canvas');
+      const s = 260;
+      off.width = s;
+      off.height = s;
+      const octx = off.getContext('2d');
+
+      octx.fillStyle = '#000';
+      octx.fillRect(0, 0, s, s);
+      octx.fillStyle = '#fff';
+
+      // Нижний слой
+      octx.beginPath();
+      octx.ellipse(s * 0.5, s * 0.76, s * 0.34, s * 0.13, 0, 0, Math.PI * 2);
+      octx.fill();
+
+      // Средний слой
+      octx.beginPath();
+      octx.ellipse(s * 0.5, s * 0.58, s * 0.26, s * 0.12, 0, 0, Math.PI * 2);
+      octx.fill();
+
+      // Верхний слой
+      octx.beginPath();
+      octx.ellipse(s * 0.5, s * 0.41, s * 0.18, s * 0.10, 0, 0, Math.PI * 2);
+      octx.fill();
+
+      // Хвостик-завиток сверху
+      octx.beginPath();
+      octx.moveTo(s * 0.42, s * 0.35);
+      octx.quadraticCurveTo(s * 0.56, s * 0.16, s * 0.67, s * 0.23);
+      octx.quadraticCurveTo(s * 0.62, s * 0.34, s * 0.55, s * 0.39);
+      octx.closePath();
+      octx.fill();
+
+      // Вырезаем мультяшные глаза и улыбку, чтобы читался образ
+      octx.fillStyle = '#000';
+      octx.beginPath();
+      octx.ellipse(s * 0.42, s * 0.67, s * 0.032, s * 0.055, 0, 0, Math.PI * 2);
+      octx.ellipse(s * 0.58, s * 0.67, s * 0.032, s * 0.055, 0, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.strokeStyle = '#000';
+      octx.lineWidth = s * 0.025;
+      octx.lineCap = 'round';
+      octx.beginPath();
+      octx.arc(s * 0.5, s * 0.71, s * 0.08, 0.15 * Math.PI, 0.85 * Math.PI);
+      octx.stroke();
+
+      const img = octx.getImageData(0, 0, s, s).data;
+      const scale = Math.min(w, h) * 0.92 / s;
+      const ox = (w - s * scale) / 2;
+      const oy = (h - s * scale) / 2;
+
+      const palette = ['#5c2d16', '#7b3f1d', '#965126', '#6b3518', '#8d4b23'];
+      const list = [];
+      const stepY = 11;
+      const stepX = 56;
+
+      for (let y = 10; y < s - 10; y += stepY) {
+        for (let x = 10; x < s - 10; x += stepX) {
+          const idx = (y * s + x) * 4;
+          if (img[idx] > 140) {
+            const tx = ox + x * scale;
+            const ty = oy + y * scale;
+            const angle = (Math.random() - 0.5) * 0.45;
+            list.push({
+              tx,
+              ty,
+              x: tx + (Math.random() - 0.5) * 260,
+              y: ty + (Math.random() - 0.5) * 260,
+              color: palette[(x + y) % palette.length],
+              size: Math.max(9, Math.min(13, scale * 4.2)),
+              delay: (y / s) * 0.9 + Math.random() * 0.35,
+              angle
+            });
+          }
+        }
+      }
+      particles = list;
+    }
+
+    function render(now) {
+      if (!started) return;
+      if (!startTime) startTime = now;
+      const t = (now - startTime) / 1000;
+
+      ctx.fillStyle = 'rgba(5, 5, 5, 0.32)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const p of particles) {
+        const localT = Math.max(0, Math.min(1, (t - p.delay) / 1.1));
+        const ease = 1 - Math.pow(1 - localT, 3);
+        const x = p.x + (p.tx - p.x) * ease;
+        const y = p.y + (p.ty - p.y) * ease;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p.angle * (1 - ease));
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.25 + 0.75 * ease;
+        ctx.font = `700 ${p.size}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(PHRASE, 0, 0);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    function startApp() {
+      if (started) return;
+      started = true;
+      intro.classList.add('hide');
+      requestAnimationFrame(render);
+    }
+
+    openBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startApp();
+    });
+    intro.addEventListener('click', startApp);
+    window.addEventListener('resize', resize);
+
+    resize();
+  </script>
+</body>
+</html>
