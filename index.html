@@ -19,7 +19,9 @@
     }
 
     .stage {
+      position: relative;
       width: min(92vw, 440px);
+      height: min(86vh, 620px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -27,56 +29,87 @@
     }
 
     .secret-btn {
+      position: relative;
+      z-index: 5;
       padding: 16px 28px;
       border: 2px solid #ef4444;
       border-radius: 12px;
-      background: rgba(239, 68, 68, 0.14);
+      background: rgba(239, 68, 68, 0.12);
       color: #ff5c5c;
       font-size: clamp(18px, 5vw, 24px);
       font-weight: 900;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.25);
+      transition: transform 0.18s ease, background 0.18s ease, opacity 0.25s ease;
+    }
+    .secret-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
+      transform: scale(1.03);
+    }
+    .secret-btn:active {
+      transform: scale(0.96);
+    }
+    .secret-btn.hidden {
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
+      position: absolute;
     }
 
     .reveal {
-      display: none;
+      display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      opacity: 0;
+      transform: scale(0.15) translateY(24px);
+      filter: blur(12px);
+      pointer-events: none;
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.55s ease;
     }
     .reveal.show {
-      display: flex;
-      animation: popIn 0.4s ease-out forwards;
-    }
-
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.35); }
-      75% { opacity: 1; transform: scale(1.06); }
-      100% { opacity: 1; transform: scale(1); }
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0);
+      pointer-events: auto;
     }
 
     .game-plate {
       position: relative;
       padding: 10px 20px;
-      background: #17171c;
+      background: linear-gradient(180deg, #27272d 0%, #141418 100%);
       border: 2px solid #ef4444;
       border-radius: 10px;
+      box-shadow:
+        0 0 0 2px #070708,
+        0 10px 26px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       color: #ff4d4d;
       font-weight: 900;
       font-size: clamp(20px, 5.8vw, 30px);
+      letter-spacing: 0.04em;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      line-height: 1.1;
+      transform: translateY(-10px);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s;
+    }
+    .reveal.show .game-plate {
+      transform: translateY(0);
     }
     .game-plate::after {
       content: "";
       position: absolute;
       left: 50%;
-      bottom: -8px;
+      bottom: -9px;
       transform: translateX(-50%) rotate(45deg);
-      width: 12px;
-      height: 12px;
-      background: #17171c;
+      width: 14px;
+      height: 14px;
+      background: #141418;
       border-right: 2px solid #ef4444;
       border-bottom: 2px solid #ef4444;
     }
@@ -85,17 +118,22 @@
       font-size: clamp(110px, 30vw, 220px);
       line-height: 1;
       user-select: none;
+      margin-top: 4px;
     }
 
     .replay-btn {
-      margin-top: 6px;
+      margin-top: 8px;
       padding: 7px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 8px;
       background: transparent;
-      color: #c4c4ce;
+      color: #b8b8c2;
       font-size: 13px;
       cursor: pointer;
+    }
+    .replay-btn:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.45);
     }
   </style>
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
@@ -104,9 +142,9 @@
   <main class="stage">
     <button id="secretBtn" class="secret-btn" type="button">Совершенно секретно</button>
 
-    <section id="reveal" class="reveal">
+    <section id="reveal" class="reveal" aria-live="polite">
       <div class="game-plate">ШАХА ДУРА ихахаха</div>
-      <div class="poop">💩</div>
+      <div class="poop" role="img" aria-label="какашка">💩</div>
       <button id="replayBtn" class="replay-btn" type="button">Скрыть обратно</button>
     </section>
   </main>
@@ -121,13 +159,44 @@
     const reveal = document.getElementById('reveal');
     const replayBtn = document.getElementById('replayBtn');
 
+    function playGiggle() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [520, 640, 560, 720];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const t = ctx.currentTime + i * 0.085;
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.18, t + 0.06);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.08, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.085);
+        });
+      } catch (_) {}
+    }
+
     secretBtn.addEventListener('click', () => {
-      secretBtn.style.display = 'none';
-      reveal.classList.remove('show');
-      void reveal.offsetWidth;
-      reveal.classList.add('show');
+      secretBtn.classList.add('hidden');
+      requestAnimationFrame(() => {
+        reveal.classList.add('show');
+      });
+      playGiggle();
     });
 
     replayBtn.addEventListener('click', () => {
       reveal.classList.remove('show');
-      secretBtn.style.display
+      setTimeout(() => {
+        secretBtn.classList.remove('hidden');
+      }, 220);
+    });
+  </script>
+</body>
+</html>
