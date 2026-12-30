@@ -9,9 +9,23 @@
       margin: 0;
       height: 100%;
       background: #070708;
+      color: #f5f5f5;
       display: grid;
       place-items: center;
       overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .title {
+      font-size: clamp(24px, 7vw, 36px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      user-select: none;
     }
     canvas {
       width: min(92vw, 420px);
@@ -19,27 +33,26 @@
       display: block;
     }
   </style>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body>
-  <canvas id="c" width="420" height="420"></canvas>
+  <div class="wrap">
+    <div class="title">ШАХА ДУРА</div>
+    <canvas id="c" width="420" height="420"></canvas>
+  </div>
   <script>
-    window.Telegram?.WebApp?.ready();
+    try {
+      window.Telegram?.WebApp?.ready?.();
+    } catch (_) {}
 
     const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas?.getContext('2d');
 
     function drawPoop() {
+      if (!ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Надпись сверху
-      ctx.fillStyle = '#f5f5f5';
-      ctx.font = '700 34px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('ШАХА ДУРА', canvas.width / 2, 48);
-
-      const grad = ctx.createLinearGradient(0, 90, 0, 380);
+      const grad = ctx.createLinearGradient(0, 70, 0, 360);
       grad.addColorStop(0, '#9a5b28');
       grad.addColorStop(0.55, '#6e3b16');
       grad.addColorStop(1, '#47240d');
@@ -49,30 +62,40 @@
       ctx.lineWidth = 5;
       ctx.lineJoin = 'round';
 
-      // Нижний ярус
       ctx.beginPath();
-      ctx.moveTo(95, 355);
-      ctx.quadraticCurveTo(75, 310, 130, 285);
-      ctx.lineTo(290, 285);
-      ctx.quadraticCurveTo(345, 310, 325, 355);
+      ctx.moveTo(95, 335);
+      ctx.quadraticCurveTo(75, 290, 130, 265);
+      ctx.lineTo(290, 265);
+      ctx.quadraticCurveTo(345, 290, 325, 335);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Средний ярус
       ctx.beginPath();
-      ctx.moveTo(125, 295);
-      ctx.quadraticCurveTo(105, 245, 162, 222);
-      ctx.lineTo(260, 222);
-      ctx.quadraticCurveTo(316, 245, 296, 295);
+      ctx.moveTo(125, 275);
+      ctx.quadraticCurveTo(105, 225, 162, 202);
+      ctx.lineTo(260, 202);
+      ctx.quadraticCurveTo(316, 225, 296, 275);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Верхний ярус
       ctx.beginPath();
-      ctx.moveTo(155, 232);
-      ctx.quadraticCurveTo(145, 182, 198, 165);
-      ctx.lineTo(244,
+      ctx.moveTo(155, 212);
+      ctx.quadraticCurveTo(145, 162, 198, 145);
+      ctx.lineTo(244, 145);
+      ctx.quadraticCurveTo(286, 162, 272, 208);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-                 
+      ctx.beginPath();
+      ctx.moveTo(192, 148);
+      ctx.quadraticCurveTo(188, 96, 245, 86);
+      ctx.quadraticCurveTo(234, 124, 252, 148);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 224, 185, 0.22)';
+      ctx
