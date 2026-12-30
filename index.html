@@ -5,21 +5,66 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Шаха дура</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #111; color: #fff; display: grid; place-items: center; }
-    canvas { border: 2px solid #f59e0b; background: #1b1b1f; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #070708;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    canvas {
+      max-width: 95vw;
+      max-height: 95vh;
+    }
   </style>
 </head>
 <body>
-  <canvas id="c" width="320" height="320"></canvas>
+  <canvas id="c" width="420" height="420"></canvas>
   <script>
-    const ctx = document.getElementById('c').getContext('2d');
-    ctx.fillStyle = '#f59e0b';
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Чуть неровный силуэт (намеренно простой, без идеальной симметрии)
+    ctx.fillStyle = '#7c4a21';
     ctx.beginPath();
-    ctx.arc(160, 160, 80, 0, Math.PI * 2);
+    ctx.moveTo(110, 320);
+    ctx.bezierCurveTo(75, 295, 95, 250, 145, 240);
+    ctx.bezierCurveTo(110, 210, 130, 170, 182, 165);
+    ctx.bezierCurveTo(165, 135, 195, 100, 222, 85);
+    ctx.bezierCurveTo(235, 118, 255, 138, 242, 168);
+    ctx.bezierCurveTo(295, 178, 315, 220, 282, 248);
+    ctx.bezierCurveTo(335, 265, 338, 308, 295, 325);
+    ctx.closePath();
     ctx.fill();
+
+    // Лёгкий контур-силуэт
+    ctx.strokeStyle = '#b4692b';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Глаза
+    ctx.fillStyle = '#070708';
+    ctx.beginPath();
+    ctx.ellipse(185, 232, 10, 14, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(238, 230, 10, 14, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.fillStyle = '#fff';
-    ctx.font = '20px sans-serif';
-    ctx.fillText('TEST OK', 112, 168);
+    ctx.beginPath();
+    ctx.arc(182, 227, 3.5, 0, Math.PI * 2);
+    ctx.arc(235, 225, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Улыбка
+    ctx.strokeStyle = '#070708';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(212, 255, 24, 0.25 * Math.PI, 0.75 * Math.PI);
+    ctx.stroke();
   </script>
 </body>
 </html>
