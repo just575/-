@@ -13,14 +13,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       overflow: hidden;
       font-family: system-ui, -apple-system, sans-serif;
     }
-    canvas {
-      width: min(86vw, 380px);
-      height: min(86vw, 380px);
-      display: block;
+    .poop {
+      font-size: clamp(96px, 28vw, 220px);
+      line-height: 1;
+      user-select: none;
     }
     .label {
       color: #ef4444;
@@ -29,99 +29,14 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       text-align: center;
-      line-height: 1.05;
       padding: 0 12px;
     }
   </style>
 </head>
 <body>
-  <canvas id="c" width="420" height="420"></canvas>
+  <div class="poop">💩</div>
   <div class="label">ШАХА ДУРА</div>
-
   <script>
-    const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const grad = ctx.createLinearGradient(0, 70, 0, 360);
-    grad.addColorStop(0, '#9a5b28');
-    grad.addColorStop(0.55, '#6e3b16');
-    grad.addColorStop(1, '#47240d');
-
-    ctx.fillStyle = grad;
-    ctx.strokeStyle = '#361a08';
-    ctx.lineWidth = 5;
-    ctx.lineJoin = 'round';
-
-    // Нижний ярус
-    ctx.beginPath();
-    ctx.moveTo(95, 335);
-    ctx.quadraticCurveTo(75, 290, 130, 265);
-    ctx.lineTo(290, 265);
-    ctx.quadraticCurveTo(345, 290, 325, 335);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Средний ярус
-    ctx.beginPath();
-    ctx.moveTo(125, 275);
-    ctx.quadraticCurveTo(105, 225, 162, 202);
-    ctx.lineTo(260, 202);
-    ctx.quadraticCurveTo(316, 225, 296, 275);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Верхний ярус
-    ctx.beginPath();
-    ctx.moveTo(155, 212);
-    ctx.quadraticCurveTo(145, 162, 198, 145);
-    ctx.lineTo(244, 145);
-    ctx.quadraticCurveTo(286, 162, 272, 208);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Хвостик
-    ctx.beginPath();
-    ctx.moveTo(192, 148);
-    ctx.quadraticCurveTo(188, 96, 245, 86);
-    ctx.quadraticCurveTo(234, 124, 252, 148);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Блики
-    ctx.fillStyle = 'rgba(255, 224, 185, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(142, 302, 24, 9, -0.25, 0, Math.PI * 2);
-    ctx.ellipse(166, 238, 20, 8, -0.2, 0, Math.PI * 2);
-    ctx.ellipse(198, 176, 15, 6, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Глаза
-    ctx.fillStyle = '#140c07';
-    ctx.beginPath();
-    ctx.ellipse(184, 252, 11, 15, 0, 0, Math.PI * 2);
-    ctx.ellipse(238, 252, 11, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(180, 246, 4, 0, Math.PI * 2);
-    ctx.arc(234, 246, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Улыбка
-    ctx.strokeStyle = '#140c07';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(211, 272, 28, 0.2 * Math.PI, 0.8 * Math.PI);
-    ctx.stroke();
-
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
     }
