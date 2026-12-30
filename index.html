@@ -47,11 +47,11 @@
     }
     .reveal.show {
       display: flex;
-      animation: popIn 0.4s ease-out forwards;
+      animation: popIn 0.45s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.35); }
+      0% { opacity: 0; transform: scale(0.3); }
       75% { opacity: 1; transform: scale(1.06); }
       100% { opacity: 1; transform: scale(1); }
     }
@@ -67,6 +67,7 @@
       font-size: clamp(20px, 5.8vw, 30px);
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      z-index: 2;
     }
     .game-plate::after {
       content: "";
@@ -81,57 +82,23 @@
       border-bottom: 2px solid #ef4444;
     }
 
+    /* Контейнер для какашки и орбит с мушками */
+    .poop-zone {
+      position: relative;
+      width: 240px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Анимация самой какашки (живое покачивание и подпрыгивание) */
     .poop {
-      font-size: clamp(110px, 30vw, 220px);
+      font-size: clamp(110px, 30vw, 150px);
       line-height: 1;
       user-select: none;
+      transform-origin: bottom center;
+      animation: wobble 1.8s ease-in-out infinite;
+      z-index: 1;
     }
-
-    .replay-btn {
-      margin-top: 6px;
-      padding: 7px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 8px;
-      background: transparent;
-      color: #c4c4ce;
-      font-size: 13px;
-      cursor: pointer;
-    }
-  </style>
-  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-</head>
-<body>
-  <main class="stage">
-    <button id="secretBtn" class="secret-btn" type="button">Совершенно секретно</button>
-
-    <section id="reveal" class="reveal">
-      <div class="game-plate">ШАХА ДУРА ихахаха</div>
-      <div class="poop">💩</div>
-      <button id="replayBtn" class="replay-btn" type="button">Скрыть обратно</button>
-    </section>
-  </main>
-
-  <script>
-    try {
-      window.Telegram?.WebApp?.ready?.();
-      window.Telegram?.WebApp?.expand?.();
-    } catch (_) {}
-
-    const secretBtn = document.getElementById('secretBtn');
-    const reveal = document.getElementById('reveal');
-    const replayBtn = document.getElementById('replayBtn');
-
-    secretBtn.addEventListener('click', () => {
-      secretBtn.style.display = 'none';
-      reveal.classList.remove('show');
-      void reveal.offsetWidth;
-      reveal.classList.add('show');
-    });
-
-    replayBtn.addEventListener('click', () => {
-      reveal.classList.remove('show');
-      secretBtn.style.display = 'inline-block';
-    });
-  </script>
-</body>
-</html>
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg) scale(1,
