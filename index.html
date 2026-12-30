@@ -1,62 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Шаха дура</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #070708;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
+    html, body { margin: 0; height: 100%; background: #111; color: #fff; display: grid; place-items: center; }
+    canvas { border: 2px solid #f59e0b; background: #1b1b1f; }
   </style>
 </head>
 <body>
-  <canvas id="c"></canvas>
+  <canvas id="c" width="320" height="320"></canvas>
   <script>
-    const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
-
-    const maskCanvas = document.createElement('canvas');
-    const maskCtx = maskCanvas.getContext('2d');
-
-    const TEXT = 'шаха дура ';
-    let W = 0, H = 0, fontSize = 10, cells = [];
-
-    function drawPoopPath(targetCtx, cx, cy, scale) {
-      targetCtx.save();
-      targetCtx.translate(cx, cy);
-      targetCtx.scale(scale, scale);
-
-      targetCtx.beginPath();
-      // Более плавный и симметричный силуэт
-      targetCtx.moveTo(0.06, -0.78);
-      targetCtx.bezierCurveTo(0.28, -0.78, 0.34, -0.55, 0.16, -0.42);
-      targetCtx.bezierCurveTo(0.48, -0.34, 0.56, -0.06, 0.34, 0.08);
-      targetCtx.bezierCurveTo(0.74, 0.16, 0.86, 0.46, 0.62, 0.68);
-      targetCtx.bezierCurveTo(0.46, 0.82, -0.46, 0.82, -0.62, 0.68);
-      targetCtx.bezierCurveTo(-0.86, 0.46, -0.74, 0.16, -0.34, 0.08);
-      targetCtx.bezierCurveTo(-0.56, -0.06, -0.48, -0.34, -0.16, -0.42);
-      targetCtx.bezierCurveTo(-0.28, -0.56, -0.14, -0.78, 0.06, -0.78);
-      targetCtx.closePath();
-
-      // Глаза
-      const eye = (ex, ey, rx, ry) => {
-        targetCtx.moveTo(ex + rx, ey);
-        targetCtx.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
-      };
-      eye(-0.22, 0.14, 0.10, 0.13);
-      eye(0.22, 0.14, 0.10, 0.13);
-
-      // Улыбка
-      targetCtx.moveTo(-0.28, 0.38);
-      targetCtx.quadraticCurveTo(0, 0.62, 0.28
+    const ctx = document.getElementById('c').getContext('2d');
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(160, 160, 80, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '20px sans-serif';
+    ctx.fillText('TEST OK', 112, 168);
+  </script>
+</body>
+</html>
