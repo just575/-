@@ -3,84 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Секретное сообщение</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Шаха дура</title>
   <style>
-    :root {
-      --bg: #050505;
-      --brown-dark: #4b2612;
-      --brown-mid: #7a421e;
-      --brown-light: #a85f2b;
-      --accent: #b81d38;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg);
-      color: #eee;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       overflow: hidden;
-      -webkit-tap-highlight-color: transparent;
+      background: #0b0b0c;
+      font-family: monospace;
     }
-
-    /* Экран 1: терминал + кнопка */
-    #intro {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 24px;
-      gap: 14px;
-      background: var(--bg);
-      z-index: 10;
-      transition: opacity 0.35s ease;
-    }
-
-    #intro.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .line { font-size: 15px; line-height: 1.5; }
-    .sys { color: #d9485f; }
-    .ok { color: #e5e5e5; }
-    .prompt { color: #9ca3af; margin-top: 6px; }
-
-    #openBtn {
-      margin-top: 8px;
-      width: 100%;
-      padding: 16px 18px;
-      border: none;
-      border-radius: 6px;
-      background: var(--accent);
-      color: #fff;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-    }
-
-    #openBtn:active { transform: scale(0.99); }
-
-    .hint {
-      text-align: center;
-      color: #71717a;
-      font-size: 12px;
-      margin-top: 4px;
-    }
-
-    /* Экран 2: холст с какашкой из текста */
-    #stage {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-    }
-
     canvas {
       display: block;
       width: 100%;
@@ -89,171 +21,100 @@
   </style>
 </head>
 <body>
-  <div id="intro">
-    <div class="line"><span class="sys">[system]</span> Initializing poop.PROTOCOL_v2.0...</div>
-    <div class="line"><span class="ok">[status]</span> READY</div>
-    <div class="line prompt">&gt; Секретное сообщение для тебя, открой его</div>
-    <button id="openBtn" type="button">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
-    <div class="hint">(или просто нажми в любом месте)</div>
-  </div>
-
-  <div id="stage">
-    <canvas id="c"></canvas>
-  </div>
-
+  <canvas id="c"></canvas>
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const intro = document.getElementById('intro');
-    const openBtn = document.getElementById('openBtn');
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    const PHRASE = 'шаха дура';
-    let started = false;
-    let startTime = 0;
-    let particles = [];
+    const TEXT = 'шаха дура ';
+    let width, height, cells = [];
 
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildPoopParticles();
+    function isInsidePoop(nx, ny) {
+      // nx, ny примерно в диапазоне [-1..1]
+      // 3 яруса пирамидки
+      const dBottom = ((nx) ** 2) / (0.68 ** 2) + ((ny - 0.38) ** 2) / (0.28 ** 2) <= 1;
+      const dMid    = ((nx) ** 2) / (0.48 ** 2) + ((ny - 0.05) ** 2) / (0.26 ** 2) <= 1;
+      const dTop    = ((nx - 0.02) ** 2) / (0.28 ** 2) + ((ny + 0.28) ** 2) / (0.22 ** 2) <= 1;
+      const dTip    = ((nx - 0.08) ** 2) / (0.14 ** 2) + ((ny + 0.50) ** 2) / (0.14 ** 2) <= 1;
+
+      const body = dBottom || dMid || dTop || dTip;
+      if (!body) return false;
+
+      // Вырезаем глаза и улыбку
+      const leftEye  = ((nx + 0.19) ** 2) / (0.11 ** 2) + ((ny - 0.06) ** 2) / (0.13 ** 2) <= 1;
+      const rightEye = ((nx - 0.19) ** 2) / (0.11 ** 2) + ((ny - 0.06) ** 2) / (0.13 ** 2) <= 1;
+      const smile    = ((nx) ** 2) / (0.22 ** 2) + ((ny - 0.29) ** 2) / (0.10 ** 2) <= 1 && ny > 0.29;
+
+      return !(leftEye || rightEye || smile);
     }
 
-    // Строим маску мультяшной какашки на скрытом canvas и раскладываем по ней фразы "шаха дура"
-    function buildPoopParticles() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const off = document.createElement('canvas');
-      const s = 260;
-      off.width = s;
-      off.height = s;
-      const octx = off.getContext('2d');
+    function build() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      octx.fillStyle = '#000';
-      octx.fillRect(0, 0, s, s);
-      octx.fillStyle = '#fff';
+      cells = [];
+      const size = Math.min(width, height) * 0.85;
+      const cx = width / 2;
+      const cy = height / 2;
 
-      // Нижний слой
-      octx.beginPath();
-      octx.ellipse(s * 0.5, s * 0.76, s * 0.34, s * 0.13, 0, 0, Math.PI * 2);
-      octx.fill();
+      const fontSize = Math.max(9, Math.floor(size / 42));
+      ctx.font = `bold ${fontSize}px monospace`;
+      const charW = fontSize * 0.62;
+      const lineH = fontSize * 1.15;
 
-      // Средний слой
-      octx.beginPath();
-      octx.ellipse(s * 0.5, s * 0.58, s * 0.26, s * 0.12, 0, 0, Math.PI * 2);
-      octx.fill();
+      const cols = Math.floor(size / charW);
+      const rows = Math.floor(size / lineH);
 
-      // Верхний слой
-      octx.beginPath();
-      octx.ellipse(s * 0.5, s * 0.41, s * 0.18, s * 0.10, 0, 0, Math.PI * 2);
-      octx.fill();
-
-      // Хвостик-завиток сверху
-      octx.beginPath();
-      octx.moveTo(s * 0.42, s * 0.35);
-      octx.quadraticCurveTo(s * 0.56, s * 0.16, s * 0.67, s * 0.23);
-      octx.quadraticCurveTo(s * 0.62, s * 0.34, s * 0.55, s * 0.39);
-      octx.closePath();
-      octx.fill();
-
-      // Вырезаем мультяшные глаза и улыбку, чтобы читался образ
-      octx.fillStyle = '#000';
-      octx.beginPath();
-      octx.ellipse(s * 0.42, s * 0.67, s * 0.032, s * 0.055, 0, 0, Math.PI * 2);
-      octx.ellipse(s * 0.58, s * 0.67, s * 0.032, s * 0.055, 0, 0, Math.PI * 2);
-      octx.fill();
-
-      octx.strokeStyle = '#000';
-      octx.lineWidth = s * 0.025;
-      octx.lineCap = 'round';
-      octx.beginPath();
-      octx.arc(s * 0.5, s * 0.71, s * 0.08, 0.15 * Math.PI, 0.85 * Math.PI);
-      octx.stroke();
-
-      const img = octx.getImageData(0, 0, s, s).data;
-      const scale = Math.min(w, h) * 0.92 / s;
-      const ox = (w - s * scale) / 2;
-      const oy = (h - s * scale) / 2;
-
-      const palette = ['#5c2d16', '#7b3f1d', '#965126', '#6b3518', '#8d4b23'];
-      const list = [];
-      const stepY = 11;
-      const stepX = 56;
-
-      for (let y = 10; y < s - 10; y += stepY) {
-        for (let x = 10; x < s - 10; x += stepX) {
-          const idx = (y * s + x) * 4;
-          if (img[idx] > 140) {
-            const tx = ox + x * scale;
-            const ty = oy + y * scale;
-            const angle = (Math.random() - 0.5) * 0.45;
-            list.push({
-              tx,
-              ty,
-              x: tx + (Math.random() - 0.5) * 260,
-              y: ty + (Math.random() - 0.5) * 260,
-              color: palette[(x + y) % palette.length],
-              size: Math.max(9, Math.min(13, scale * 4.2)),
-              delay: (y / s) * 0.9 + Math.random() * 0.35,
-              angle
-            });
+      let charIndex = 0;
+      for (let r = 0; r < rows; r++) {
+        const y = cy - size / 2 + r * lineH;
+        const ny = ((y - cy) / (size / 2));
+        for (let c = 0; c < cols; c++) {
+          const x = cx - size / 2 + c * charW;
+          const nx = ((x - cx) / (size / 2));
+          if (isInsidePoop(nx, ny)) {
+            const ch = TEXT[charIndex % TEXT.length];
+            charIndex++;
+            if (ch !== ' ') {
+              cells.push({
+                x, y, ch,
+                phase: Math.random() * Math.PI * 2,
+                light: 32 + Math.random() * 16
+              });
+            }
           }
         }
       }
-      particles = list;
     }
 
-    function render(now) {
-      if (!started) return;
-      if (!startTime) startTime = now;
-      const t = (now - startTime) / 1000;
+    function draw(t) {
+      ctx.fillStyle = '#0b0b0c';
+      ctx.fillRect(0, 0, width, height);
 
-      ctx.fillStyle = 'rgba(5, 5, 5, 0.32)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const time = t * 0.002;
+      const size = Math.min(width, height) * 0.85;
+      const fontSize = Math.max(9, Math.floor(size / 42));
+      ctx.font = `bold ${fontSize}px monospace`;
+      ctx.textBaseline = 'middle';
 
-      for (const p of particles) {
-        const localT = Math.max(0, Math.min(1, (t - p.delay) / 1.1));
-        const ease = 1 - Math.pow(1 - localT, 3);
-        const x = p.x + (p.tx - p.x) * ease;
-        const y = p.y + (p.ty - p.y) * ease;
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(p.angle * (1 - ease));
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = 0.25 + 0.75 * ease;
-        ctx.font = `700 ${p.size}px ui-monospace, monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(PHRASE, 0, 0);
-        ctx.restore();
+      for (let i = 0; i < cells.length; i++) {
+        const p = cells[i];
+        const wave = Math.sin(time + p.phase) * 1.5;
+        const l = p.light + Math.sin(time * 1.3 + p.phase) * 6;
+        ctx.fillStyle = `hsl(28, 62%, ${l}%)`;
+        ctx.fillText(p.ch, p.x, p.y + wave);
       }
 
-      requestAnimationFrame(render);
+      requestAnimationFrame(draw);
     }
 
-    function startApp() {
-      if (started) return;
-      started = true;
-      intro.classList.add('hide');
-      requestAnimationFrame(render);
-    }
-
-    openBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      startApp();
-    });
-    intro.addEventListener('click', startApp);
-    window.addEventListener('resize', resize);
-
-    resize();
+    window.addEventListener('resize', build);
+    build();
+    requestAnimationFrame(draw);
   </script>
 </body>
 </html>
