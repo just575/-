@@ -26,12 +26,11 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
 
-    // Скрытый холст-маска с чётким силуэтом какашки
     const maskCanvas = document.createElement('canvas');
     const maskCtx = maskCanvas.getContext('2d');
 
-    const PHRASE = 'шаха дура';
-    let W = 0, H = 0, items = [];
+    const TEXT = 'шаха дура ';
+    let W = 0, H = 0, fontSize = 10, cells = [];
 
     function drawPoopPath(targetCtx, cx, cy, scale) {
       targetCtx.save();
@@ -39,106 +38,25 @@
       targetCtx.scale(scale, scale);
 
       targetCtx.beginPath();
-      // Контур в координатах примерно [-1..1]
-      targetCtx.moveTo(0.08, -0.78);
-      targetCtx.bezierCurveTo(0.28, -0.76, 0.34, -0.56, 0.16, -0.44);
-      targetCtx.bezierCurveTo(0.46, -0.36, 0.56, -0.10, 0.36, 0.06);
-      targetCtx.bezierCurveTo(0.72, 0.14, 0.84, 0.44, 0.62, 0.66);
-      targetCtx.bezierCurveTo(0.46, 0.80, -0.46, 0.80, -0.62, 0.66);
-      targetCtx.bezierCurveTo(-0.84, 0.44, -0.72, 0.14, -0.36, 0.06);
-      targetCtx.bezierCurveTo(-0.56, -0.10, -0.46, -0.36, -0.16, -0.44);
-      targetCtx.bezierCurveTo(-0.26, -0.58, -0.12, -0.80, 0.08, -0.78);
+      // Более плавный и симметричный силуэт
+      targetCtx.moveTo(0.06, -0.78);
+      targetCtx.bezierCurveTo(0.28, -0.78, 0.34, -0.55, 0.16, -0.42);
+      targetCtx.bezierCurveTo(0.48, -0.34, 0.56, -0.06, 0.34, 0.08);
+      targetCtx.bezierCurveTo(0.74, 0.16, 0.86, 0.46, 0.62, 0.68);
+      targetCtx.bezierCurveTo(0.46, 0.82, -0.46, 0.82, -0.62, 0.68);
+      targetCtx.bezierCurveTo(-0.86, 0.46, -0.74, 0.16, -0.34, 0.08);
+      targetCtx.bezierCurveTo(-0.56, -0.06, -0.48, -0.34, -0.16, -0.42);
+      targetCtx.bezierCurveTo(-0.28, -0.56, -0.14, -0.78, 0.06, -0.78);
       targetCtx.closePath();
 
-      // Вырезаем глаза и улыбку через evenodd
+      // Глаза
       const eye = (ex, ey, rx, ry) => {
         targetCtx.moveTo(ex + rx, ey);
         targetCtx.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2);
       };
-      eye(-0.21, 0.12, 0.10, 0.13);
-      eye(0.21, 0.12, 0.10, 0.13);
+      eye(-0.22, 0.14, 0.10, 0.13);
+      eye(0.22, 0.14, 0.10, 0.13);
 
-      targetCtx.moveTo(-0.26, 0.36);
-      targetCtx.quadraticCurveTo(0, 0.58, 0.26, 0.36);
-      targetCtx.quadraticCurveTo(0, 0.45, -0.26, 0.36);
-
-      targetCtx.fillStyle = '#fff';
-      targetCtx.fill('evenodd');
-      targetCtx.restore();
-    }
-
-    function build() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      maskCanvas.width = W;
-      maskCanvas.height = H;
-      maskCtx.clearRect(0, 0, W, H);
-
-      const scale = Math.min(W, H) * 0.44;
-      const cx = W / 2;
-      const cy = H / 2;
-      drawPoopPath(maskCtx, cx, cy, scale);
-
-      const pixels = maskCtx.getImageData(0, 0, W, H).data;
-      const inside = (x, y) => {
-        const ix = Math.round(x);
-        const iy = Math.round(y);
-        if (ix < 0 || iy < 0 || ix >= W || iy >= H) return false;
-        return pixels[(iy * W + ix) * 4 + 3] > 128;
-      };
-
-      const fontSize = Math.max(10, Math.min(16, Math.floor(scale / 34)));
-      ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      const stepX = ctx.measureText(PHRASE + ' ').width;
-      const stepY = fontSize * 1.18;
-
-      items = [];
-      for (let y = cy - scale; y <= cy + scale; y += stepY) {
-        for (let x = cx - scale * 0.9; x <= cx + scale * 0.9; x += stepX) {
-          // Проверяем центр фразы и края, чтобы не вылезало за контур
-          if (inside(x, y) && inside(x + stepX * 0.35, y) && inside(x + stepX * 0.7, y)) {
-            const shade = 26 + ((Math.sin(x * 0.02) + Math.cos(y * 0.02)) * 7);
-            items.push({
-              x,
-              y,
-              phase: (x * 0.015) + (y * 0.02),
-              light: Math.max(18, Math.min(48, shade))
-            });
-          }
-        }
-      }
-    }
-
-    function draw(now) {
-      ctx.fillStyle = '#070708';
-      ctx.fillRect(0, 0, W, H);
-
-      const t = now * 0.002;
-      const scale = Math.min(W, H) * 0.44;
-      const fontSize = Math.max(10, Math.min(16, Math.floor(scale / 34)));
-      ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      ctx.textBaseline = 'middle';
-
-      for (let i = 0; i < items.length; i++) {
-        const it = items[i];
-        const dy = Math.sin(t + it.phase) * 1.8;
-        const l = it.light + Math.sin(t * 1.4 + it.phase) * 5;
-        ctx.fillStyle = `hsl(26, 65%, ${l}%)`;
-        ctx.fillText(PHRASE, it.x, it.y + dy);
-      }
-
-      requestAnimationFrame(draw);
-    }
-
-    window.addEventListener('resize', build);
-    build();
-    requestAnimationFrame(draw);
-  </script>
-</body>
-</html>
+      // Улыбка
+      targetCtx.moveTo(-0.28, 0.38);
+      targetCtx.quadraticCurveTo(0, 0.62, 0.28
